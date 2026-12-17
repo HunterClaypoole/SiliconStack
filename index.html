@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071326">
+<title>Silicon Stack — Hardware Block Puzzle</title>
+<style>
+:root{--bg:#061225;--panel:#0b1d35;--panel2:#102847;--line:#1e4770;--cyan:#42d9f5;--blue:#2189dc;--text:#e8f5ff;--muted:#8ba9c6;--gold:#e7bd52;--green:#4ed39a}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -10%,#173b63 0,#0a1b32 42%,#040b17 100%);color:var(--text);font-family:Inter,Segoe UI,system-ui,sans-serif}
+body{padding:22px 16px 34px;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.shell{max-width:1120px;margin:auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}.brandmark{width:43px;height:43px;border:1px solid #4bbce2;border-radius:11px;background:linear-gradient(145deg,#1a638b,#0a213b);display:grid;place-items:center;box-shadow:0 0 24px #23bce52b,inset 0 1px #a4f4ff55}
+.brandmark svg{width:27px}.brand h1{font-size:20px;letter-spacing:.13em;margin:0;font-weight:850}.brand small{display:block;color:#7fa5c8;font-size:9px;letter-spacing:.23em;margin-top:3px}
+.top-actions{display:flex;gap:8px}.ghost,.primary,.secondary{border:1px solid #28547b;border-radius:9px;padding:9px 14px;background:#0b213a;color:#c9e9ff;font-weight:700;font-size:12px;letter-spacing:.06em;transition:.18s}.ghost:hover,.secondary:hover{border-color:var(--cyan);background:#12304e}.primary{background:linear-gradient(135deg,#168ec8,#1766b4);border-color:#4bcaf0;color:white;box-shadow:0 5px 20px #087fc43a}.primary:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.layout{display:grid;grid-template-columns:230px minmax(290px,1fr) 230px;gap:15px;align-items:stretch}
+.panel{background:linear-gradient(160deg,#102744eF,#08182deF);border:1px solid #1d4569;border-radius:13px;box-shadow:0 14px 36px #0005,inset 0 1px #b4eaff0b;overflow:hidden}
+.panel-head{padding:13px 15px;border-bottom:1px solid #1d4164;display:flex;align-items:center;justify-content:space-between;color:#a8cce8;font-size:10px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
+.panel-body{padding:14px}
+.stat{padding:12px 13px;border:1px solid #1b4162;background:#081a30;border-radius:9px;margin-bottom:9px}.stat label{display:block;color:#789cbd;font-size:9px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}.stat strong{display:block;font-size:25px;line-height:1.25;margin-top:4px;font-variant-numeric:tabular-nums}.stat .sub{font-size:10px;color:#6e94b7;margin-top:3px}
+.mini-wrap{height:104px;display:grid;place-items:center;background:#07172b;border:1px solid #193b5c;border-radius:8px;margin-bottom:13px}
+#nextCanvas,#holdCanvas{width:100%;height:100%}
+.statusline{display:flex;justify-content:space-between;color:#7da4c5;font-size:10px;margin:10px 2px 5px}.bar{height:5px;background:#061225;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#218de1,#51e1e6);box-shadow:0 0 10px #40cfff;transition:width .25s}
+.center-panel{position:relative;display:flex;flex-direction:column;min-width:0}
+.game-head{padding:13px 17px;border-bottom:1px solid #1d4569;display:flex;align-items:center;justify-content:space-between;gap:10px}.game-head strong{font-size:11px;letter-spacing:.18em}.live{color:#4ee3a1;font-size:9px;letter-spacing:.15em}.live:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#4ee3a1;margin:0 7px 1px 0;box-shadow:0 0 9px #4ee3a1}
+.board-stage{flex:1;display:flex;justify-content:center;align-items:center;padding:14px 12px 8px;min-height:450px;background:radial-gradient(ellipse at 50% 40%,#12365a55,transparent 70%)}
+#board{display:block;width:min(100%,340px);height:auto;max-height:70vh;border:2px solid #315c7e;border-radius:7px;background:#061328;box-shadow:0 0 0 5px #06172a,0 0 35px #00b7ff1a}
+.controls-hint{padding:10px 14px 13px;border-top:1px solid #1d4569;display:flex;justify-content:center;flex-wrap:wrap;gap:12px;color:#789dbd;font-size:9px;letter-spacing:.05em}
+kbd{font:inherit;color:#c4e9ff;background:#102b48;border:1px solid #2b5275;border-radius:4px;padding:2px 5px;margin-right:3px}
+.side-title{color:#799fbe;font-size:9px;font-weight:800;letter-spacing:.16em;margin:15px 0 8px}
+.tip{font-size:11px;line-height:1.55;color:#87a9c7}.piece-key{display:flex;align-items:center;gap:8px;margin:9px 0;color:#a8c6df;font-size:10px}.swatch{width:13px;height:13px;border-radius:3px;border:1px solid #ffffff55;box-shadow:inset 0 1px #fff7}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}.action-row button{padding:9px 5px;font-size:10px}
+.overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#04101edc;backdrop-filter:blur(7px);padding:20px}.modal{width:min(420px,100%);padding:27px;border:1px solid #2b638b;border-radius:16px;background:linear-gradient(145deg,#123252,#09192d);box-shadow:0 20px 70px #000a;text-align:center}.eyebrow{font-size:9px;color:#54d5f0;letter-spacing:.25em;font-weight:900}.modal h2{font-size:29px;letter-spacing:.07em;margin:9px 0 8px}.modal p{font-size:12px;color:#9dbbd4;line-height:1.6;margin:0 0 19px}.modal-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}.modal .primary,.modal .secondary{min-width:125px;padding:12px}
+.settings{display:grid;gap:13px;text-align:left;margin:15px 0}.settings label{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#b6d0e5}.settings input{accent-color:#36c5e9}
+.mobile-controls{display:none;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}.mobile-controls button{padding:12px 2px;background:#0c2946;border:1px solid #28577d;border-radius:8px;color:#bceaff;font-size:17px;touch-action:none}
+.footer{display:flex;justify-content:space-between;gap:12px;color:#557896;font-size:9px;letter-spacing:.1em;margin-top:14px;padding:0 3px}
+@media(max-width:850px){.layout{grid-template-columns:180px minmax(280px,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0}.right .panel-body{display:grid;grid-template-columns:1fr 1fr;gap:12px}.right .side-title{display:none}.right .tip{align-self:center}}
+@media(max-width:620px){body{padding:12px 9px 24px}.topbar{margin-bottom:12px}.brand h1{font-size:16px}.top-actions .ghost{padding:8px}.layout{grid-template-columns:minmax(0,1fr) 112px;gap:8px}.left{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.left .panel-head{grid-column:1/-1}.left .panel-body{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:8px}.left .stat{margin:0;padding:8px}.left .stat strong{font-size:19px}.left .stat:nth-child(3){display:none}.center-panel{grid-column:1;grid-row:2}.right{grid-column:2;grid-row:2;display:block}.right .panel-body{display:block;padding:8px}.mini-wrap{height:78px;margin-bottom:7px}.right .stat{padding:8px}.right .stat strong{font-size:18px}.right .stat:nth-child(2){display:none}.right .action-row{grid-template-columns:1fr}.right .action-row button{padding:8px 2px}.board-stage{min-height:390px;padding:8px 5px}#board{width:min(100%,290px);max-height:62vh}.controls-hint{display:none}.mobile-controls{display:grid;grid-column:1/-1}.footer{font-size:8px}.panel-head{padding:10px}.panel-body{padding:9px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+ <div class="brand"><div class="brandmark"><svg viewBox="0 0 32 32" fill="none"><path d="M8 8h16v16H8z" stroke="#8defff" stroke-width="1.5"/><path d="M12 12h8v8h-8z" fill="#34c9ed" fill-opacity=".25" stroke="#54dcf4"/><path d="M4 11h4M4 16h4M4 21h4M24 11h4M24 16h4M24 21h4M11 4v4M16 4v4M21 4v4M11 24v4M16 24v4M21 24v4" stroke="#e6bf61" stroke-width="1.5"/></svg></div><div><h1>SILICON STACK</h1><small>HARDWARE BLOCK SYSTEM // 01</small></div></div>
+ <div class="top-actions"><button class="ghost" id="soundBtn">♪ SOUND: ON</button><button class="ghost" id="helpBtn">HOW TO PLAY</button></div>
+</header>
+<main class="layout">
+ <section class="panel left">
+  <div class="panel-head">SYSTEM METRICS <span style="color:#4bdba5">● ONLINE</span></div>
+  <div class="panel-body">
+   <div class="stat"><label>Score</label><strong id="score">000000</strong><div class="sub">Current session</div></div>
+   <div class="stat"><label>High score</label><strong id="high">000000</strong><div class="sub">Local record</div></div>
+   <div class="stat"><label>Lines cleared</label><strong id="lines">0</strong><div class="sub">Rows processed</div></div>
+   <div class="stat"><label>Level</label><strong id="level">01</strong><div class="sub">Processing tier</div></div>
+   <div style="grid-column:1/-1"><div class="statusline"><span>CPU LOAD / DROP SPEED</span><span id="speedLabel">1.0×</span></div><div class="bar"><i id="speedBar"></i></div></div>
+  </div>
+ </section>
+ <section class="panel center-panel">
+  <div class="game-head"><strong>ASSEMBLY GRID <span style="color:#4ac8ec"> / 10 × 20</span></strong><span class="live" id="stateLabel">READY</span></div>
+  <div class="board-stage"><canvas id="board" width="300" height="600" aria-label="Game board"></canvas></div>
+  <div class="controls-hint"><span><kbd>←</kbd><kbd>→</kbd> MOVE</span><span><kbd>↑</kbd> ROTATE</span><span><kbd>↓</kbd> SOFT DROP</span><span><kbd>SPACE</kbd> HARD DROP</span><span><kbd>C</kbd> HOLD</span><span><kbd>P</kbd> PAUSE</span></div>
+ </section>
+ <section class="panel right">
+  <div class="panel-head">COMPONENT QUEUE</div>
+  <div class="panel-body">
+   <div><div class="side-title">NEXT COMPONENT</div><div class="mini-wrap"><canvas id="nextCanvas" width="200" height="100"></canvas></div></div>
+   <div><div class="side-title">HOLD BAY</div><div class="mini-wrap"><canvas id="holdCanvas" width="200" height="100"></canvas></div></div>
+   <div class="side-title">HARDWARE LIBRARY</div>
+   <div>
+    <div class="piece-key"><i class="swatch" style="background:#44c8e5"></i> RAM module</div>
+    <div class="piece-key"><i class="swatch" style="background:#d4dce5"></i> CPU package</div>
+    <div class="piece-key"><i class="swatch" style="background:#8c73e8"></i> GPU / chipset</div>
+    <div class="piece-key"><i class="swatch" style="background:#55c58b"></i> Circuit board</div>
+   </div>
+   <div class="action-row"><button class="secondary" id="pauseBtn">Ⅱ PAUSE</button><button class="secondary" id="restartBtn">↻ RESET</button></div>
+  </div>
+ </section>
+ <div class="mobile-controls">
+  <button data-act="left">←</button><button data-act="rotate">↻</button><button data-act="down">↓</button><button data-act="drop">⇊</button><button data-act="right">→</button>
+ </div>
+</main>
+<div class="footer"><span> SILICON STACK // PERSONAL HARDWARE ARCADE</span><span>BUILD 1.0.0 · OFFLINE READY</span></div>
+</div>
+<div class="overlay" id="overlay">
+ <div class="modal" id="modal">
+  <div class="eyebrow">SYSTEM INITIALIZATION</div><h2>SILICON STACK</h2>
+  <p>Fit the components. Complete horizontal circuits. Keep the system from overheating.</p>
+  <div class="modal-actions"><button class="primary" id="playBtn">▶ INITIALIZE GAME</button><button class="secondary" id="menuHelp">HOW TO PLAY</button></div>
+ </div>
+</div>
+<script>
+(()=>{
+const COLS=10,ROWS=20, W=30, H=30;
+const SHAPES=[
+ {name:'RAM MODULE',color:'#40c9e8',cells:[[1,1,1,1]],kind:'ram'},
+ {name:'CPU PACKAGE',color:'#cbd7e2',cells:[[1,1],[1,1]],kind:'cpu'},
+ {name:'MOTHERBOARD',color:'#a879e8',cells:[[0,1,0],[1,1,1]],kind:'board'},
+ {name:'GPU MODULE',color:'#e9a13e',cells:[[0,0,1],[1,1,1]],kind:'gpu'},
+ {name:'SSD MODULE',color:'#478fe0',cells:[[1,0,0],[1,1,1]],kind:'ssd'},
+ {name:'CHIPSET',color:'#58c987',cells:[[0,1,1],[1,1,0]],kind:'chip'},
+ {name:'CIRCUIT ARRAY',color:'#e65e60',cells:[[1,1,0],[0,1,1]],kind:'circuit'}
+];
+const $=id=>document.getElementById(id);
+const boardCanvas=$('board'),ctx=boardCanvas.getContext('2d'),nextCtx=$('nextCanvas').getContext('2d'),holdCtx=$('holdCanvas').getContext('2d');
+let grid,bag=[],piece,next,held=null,canHold=true,score=0,lines=0,level=1,high=+(localStorage.getItem('siliconStackHigh')||0),running=false,paused=false,over=false,last=0,dropCounter=0,dropInterval=850,raf=0,sound=true,audio=null;
+$('high').textContent=fmt(high);
+function fmt(n){return String(n).padStart(6,'0')}
+function clone(s){return s.map(r=>r.slice())}
+function refill(){bag=SHAPES.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}
+function pick(){if(!bag.length)refill();let s=SHAPES[bag.pop()];return {id:SHAPES.indexOf(s),shape:clone(s.cells),x:Math.floor((COLS-s.cells[0].length)/2),y:-1}}
+function newGame(){grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));score=0;lines=0;level=1;dropInterval=850;bag=[];held=null;canHold=true;piece=pick();next=pick();running=true;paused=false;over=false;dropCounter=0;updateUI();hideOverlay();$('stateLabel').textContent='RUNNING';soundFx(440,.05);cancelAnimationFrame(raf);last=performance.now();loop(last);draw()}
+function collides(p,dx=0,dy=0,shape=p.shape){for(let y=0;y<shape.length;y++)for(let x=0;x<shape[y].length;x++)if(shape[y][x]){let nx=p.x+x+dx,ny=p.y+y+dy;if(nx<0||nx>=COLS||ny>=ROWS)return true;if(ny>=0&&grid[ny][nx])return true}return false}
+function merge(){let spec=SHAPES[piece.id];piece.shape.forEach((r,y)=>r.forEach((v,x)=>{if(v&&piece.y+y>=0)grid[piece.y+y][piece.x+x]={id:piece.id}}));soundFx(155,.08);clearRows();piece=next;next=pick();canHold=true;if(collides(piece)){gameOver()}draw();updateUI()}
+function clearRows(){let count=0;for(let y=ROWS-1;y>=0;y--){if(grid[y].every(Boolean)){grid.splice(y,1);grid.unshift(Array(COLS).fill(null));count++;y++}}if(count){let points=[0,100,300,500,800][count]||1000;score+=points*level;lines+=count;let newLevel=Math.floor(lines/10)+1;if(newLevel>level){level=newLevel;soundFx(880,.18)}else soundFx(660,.1);dropInterval=Math.max(90,850*Math.pow(.82,level-1));flash=14}updateUI()}
+let flash=0;
+function rotate(mat,dir){let res=mat[0].map((_,i)=>mat.map(row=>row[i]));if(dir>0)res=res.map(r=>r.reverse());else res.reverse();return res}
+function turn(dir=1){if(!running||paused||over)return;let rotated=rotate(piece.shape,dir);for(let k of [0,-1,1,-2,2])if(!collides(piece,k,0,rotated)){piece.x+=k;piece.shape=rotated;soundFx(330,.035);draw();return}}
+function move(dx){if(!running||paused||over)return;if(!collides(piece,dx,0)){piece.x+=dx;soundFx(230,.025);draw()}}
+function soft(){if(!running||paused||over)return;if(!collides(piece,0,1)){piece.y++;score++;dropCounter=0;updateUI();draw()}else merge()}
+function hard(){if(!running||paused||over)return;let d=0;while(!collides(piece,0,d+1))d++;piece.y+=d;score+=d*2;merge();soundFx(110,.09)}
+function hold(){if(!running||paused||over||!canHold)return;let id=piece.id;if(held===null){held=id;piece=next;next=pick()}else{let old=held;held=id;piece={id:old,shape:clone(SHAPES[old].cells),x:Math.floor((COLS-SHAPES[old].cells[0].length)/2),y:-1}}canHold=false;soundFx(500,.05);draw();updateUI()}
+function updateUI(){$('score').textContent=fmt(score);$('high').textContent=fmt(Math.max(high,score));$('lines').textContent=lines;$('level').textContent=String(level).padStart(2,'0');$('speedLabel').textContent=(850/dropInterval).toFixed(1)+'×';$('speedBar').style.width=Math.min(100,(level/15)*100)+'%';drawMini(nextCtx,next);drawMini(holdCtx,held===null?null:{id:held,shape:SHAPES[held].cells})}
+function gameOver(){running=false;over=true;$('stateLabel').textContent='SYSTEM HALTED';if(score>high){high=score;localStorage.setItem('siliconStackHigh',high)}updateUI();soundFx(90,.35);showModal('SYSTEM OVERLOAD','The component stack reached the top of the assembly grid.',`<div class="stat" style="text-align:center"><label>FINAL SCORE</label><strong>${fmt(score)}</strong><div class="sub">${lines} rows cleared · level ${level}</div></div><div class="modal-actions"><button class="primary" id="again">↻ REBOOT</button><button class="secondary" id="toMenu">MAIN MENU</button></div>`);$('again').onclick=newGame;$('toMenu').onclick=mainMenu}
+function loop(t){if(!running)return;let dt=t-last;last=t;if(!paused){dropCounter+=dt;if(dropCounter>dropInterval){if(!collides(piece,0,1))piece.y++;else merge();dropCounter=0}draw()}raf=requestAnimationFrame(loop)}
+function pause(){if(!running||over)return;paused=!paused;$('stateLabel').textContent=paused?'PAUSED':'RUNNING';$('pauseBtn').textContent=paused?'▶ RESUME':'Ⅱ PAUSE';if(paused){showModal('SYSTEM PAUSED','Your assembly grid is safe. Resume when you are ready.',`<div class="modal-actions"><button class="primary" id="resume">▶ RESUME</button><button class="secondary" id="restartModal">↻ RESTART</button></div>`);$('resume').onclick=pause;$('restartModal').onclick=newGame}else{hideOverlay();last=performance.now()}}
+function mainMenu(){running=false;paused=false;over=false;cancelAnimationFrame(raf);$('stateLabel').textContent='READY';$('pauseBtn').textContent='Ⅱ PAUSE';showModal('SILICON STACK','Fit the components. Complete horizontal circuits. Keep the system from overheating.',`<div class="modal-actions"><button class="primary" id="playAgain">▶ INITIALIZE GAME</button><button class="secondary" id="instructions">HOW TO PLAY</button></div>`);$('playAgain').onclick=newGame;$('instructions').onclick=help}
+function showModal(title,desc,actions){$('modal').innerHTML=`<div class="eyebrow">SILICON STACK // ARCADE SYSTEM</div><h2>${title}</h2><p>${desc}</p>${actions}`}
+function showOverlay(){ $('overlay').style.display='grid'}
+function hideOverlay(){ $('overlay').style.display='none'}
+function help(){showModal('HOW TO PLAY','Move and rotate falling hardware pieces to complete an unbroken horizontal row. Each completed row is removed and awards points. Every 10 rows advances the system level and increases gravity.',`<div style="text-align:left;font-size:11px;line-height:2;color:#b8d4e9;margin:14px 0"><b>← / →</b> Move component<br><b>↑ or X</b> Rotate clockwise · <b>Z</b> Rotate counter-clockwise<br><b>↓</b> Soft drop · <b>SPACE</b> Hard drop<br><b>C or SHIFT</b> Hold component · <b>P / ESC</b> Pause</div><div class="modal-actions"><button class="primary" id="gotIt">GOT IT</button></div>`);$('gotIt').onclick=()=>{if(running){paused=false;$('stateLabel').textContent='RUNNING';hideOverlay();last=performance.now()}else mainMenu()}}
+function drawCell(c,x,y,id,size=W,alpha=1){let s=SHAPES[id],pad=1.2,px=x*size+pad,py=y*size+pad,z=size-2*pad;c.save();c.globalAlpha=alpha;
+let grad=c.createLinearGradient(px,py,px+z,py+z);grad.addColorStop(0,lighten(s.color,28));grad.addColorStop(.45,s.color);grad.addColorStop(1,darken(s.color,34));c.fillStyle=grad;c.fillRect(px,py,z,z);
+c.strokeStyle='#ffffff75';c.lineWidth=1.1;c.beginPath();c.moveTo(px+1,py+z-2);c.lineTo(px+1,py+1);c.lineTo(px+z-2,py+1);c.stroke();c.strokeStyle='#020b19aa';c.beginPath();c.moveTo(px+z-1,py+2);c.lineTo(px+z-1,py+z-1);c.lineTo(px+2,py+z-1);c.stroke();
+let inset=Math.max(3,z*.15);c.fillStyle='#06142635';c.fillRect(px+inset,py+inset,z-2*inset,z-2*inset);c.strokeStyle='#ffffff45';c.strokeRect(px+inset+.5,py+inset+.5,z-2*inset-1,z-2*inset-1);
+if(s.kind==='cpu'){c.fillStyle='#dce5ed';c.fillRect(px+z*.22,py+z*.22,z*.56,z*.56);c.strokeStyle='#8597a9';c.strokeRect(px+z*.27,py+z*.27,z*.46,z*.46);c.fillStyle='#74899a';c.font=`bold ${z*.15}px sans-serif`;c.textAlign='center';c.fillText('CPU',px+z/2,py+z*.57);for(let q=0;q<4;q++){c.fillStyle='#e9c45e';c.fillRect(px+z*(.18+q*.19),py+z*.08,z*.09,z*.035);c.fillRect(px+z*(.18+q*.19),py+z*.885,z*.09,z*.035)}}
+else if(s.kind==='ram'){c.fillStyle='#063d36';c.fillRect(px+z*.1,py+z*.28,z*.8,z*.44);for(let q=0;q<3;q++){c.fillStyle='#172b35';c.fillRect(px+z*(.17+q*.23),py+z*.33,z*.16,z*.32);c.strokeStyle='#a4d7d0';c.strokeRect(px+z*(.17+q*.23),py+z*.33,z*.16,z*.32)}c.fillStyle='#e9c45e';for(let q=0;q<5;q++)c.fillRect(px+z*(.12+q*.16),py+z*.83,z*.08,z*.08)}
+else if(s.kind==='gpu'){c.fillStyle='#162e48';c.fillRect(px+z*.12,py+z*.28,z*.76,z*.43);for(let q=0;q<2;q++){let cx=px+z*(.37+q*.28),cy=py+z*.49;c.strokeStyle='#9edfff';c.lineWidth=1.1;c.beginPath();c.arc(cx,cy,z*.105,0,Math.PI*2);c.stroke();c.beginPath();c.moveTo(cx-z*.07,cy);c.lineTo(cx+z*.07,cy);c.moveTo(cx,cy-z*.07);c.lineTo(cx,cy+z*.07);c.stroke()}c.fillStyle='#eac65e';c.fillRect(px+z*.2,py+z*.83,z*.55,z*.06)}
+else {c.strokeStyle='#d8f7ff8a';c.lineWidth=1;c.beginPath();c.moveTo(px+z*.22,py+z*.25);c.lineTo(px+z*.42,py+z*.25);c.lineTo(px+z*.42,py+z*.47);c.lineTo(px+z*.73,py+z*.47);c.stroke();c.fillStyle='#f1d06b';c.fillRect(px+z*.68,py+z*.19,z*.07,z*.07);c.fillRect(px+z*.2,py+z*.67,z*.08,z*.08);if(s.kind==='chip'||s.kind==='circuit'){c.fillStyle='#d7e8f3';c.fillRect(px+z*.39,py+z*.37,z*.22,z*.22);c.fillStyle='#344c60';c.fillRect(px+z*.43,py+z*.41,z*.14,z*.14)}}
+c.restore()}
+function lighten(hex,a){return mix(hex,'#ffffff',a/100)}function darken(hex,a){return mix(hex,'#000000',a/100)}function mix(a,b,t){let A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),r=Math.round(((A>>16)*(1-t)+(B>>16)*t)),g=Math.round((((A>>8)&255)*(1-t)+((B>>8)&255)*t)),bl=Math.round(((A&255)*(1-t)+(B&255)*t));return `rgb(${r},${g},${bl})`}
+function draw(){ctx.clearRect(0,0,300,600);ctx.fillStyle='#061328';ctx.fillRect(0,0,300,600);ctx.strokeStyle='#17304d';ctx.lineWidth=.6;for(let x=0;x<=COLS;x++){ctx.beginPath();ctx.moveTo(x*W,0);ctx.lineTo(x*W,600);ctx.stroke()}for(let y=0;y<=ROWS;y++){ctx.beginPath();ctx.moveTo(0,y*H);ctx.lineTo(300,y*H);ctx.stroke()}
+grid.forEach((r,y)=>r.forEach((v,x)=>{if(v)drawCell(ctx,x,y,v.id)}));
+if(piece){let ghost={...piece,y:piece.y};while(!collides(ghost,0,1))ghost.y++;piece.shape.forEach((r,y)=>r.forEach((v,x)=>{if(v){if(ghost.y!==piece.y)drawCell(ctx,piece.x+x,ghost.y+y,piece.id,W,.2);if(piece.y+y>=0)drawCell(ctx,piece.x+x,piece.y+y,piece.id)}}))}
+if(flash>0){ctx.fillStyle=`rgba(91,231,255,${flash/35})`;ctx.fillRect(0,0,300,600);flash--}}
+function drawMini(c,p){c.clearRect(0,0,200,100);if(!p)return;let shape=p.shape||SHAPES[p.id].cells;let maxw=Math.max(...shape.map(r=>r.length)),maxh=shape.length,sz=Math.min(24,74/maxw,64/maxh),ox=(200-maxw*sz)/2,oy=(100-maxh*sz)/2;shape.forEach((r,y)=>r.forEach((v,x)=>{if(v){c.save();c.translate(ox,oy);drawCell(c,x,y,p.id,sz);c.restore()}}))}
+function soundFx(freq,dur){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.045,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
+function toggleSound(){sound=!sound;$('soundBtn').textContent='♪ SOUND: '+(sound?'ON':'OFF');if(sound)soundFx(520,.06)}
+document.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' ','Shift'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft')move(-1);else if(e.key==='ArrowRight')move(1);else if(e.key==='ArrowDown')soft();else if(e.key==='ArrowUp'||e.key.toLowerCase()==='x')turn(1);else if(e.key.toLowerCase()==='z')turn(-1);else if(e.key===' ')hard();else if(e.key.toLowerCase()==='c'||e.key==='Shift')hold();else if(e.key.toLowerCase()==='p'||e.key==='Escape')pause()});
+$('playBtn').onclick=newGame;$('menuHelp').onclick=help;$('helpBtn').onclick=help;$('soundBtn').onclick=toggleSound;$('pauseBtn').onclick=pause;$('restartBtn').onclick=()=>{if(confirm('Restart the current assembly session?'))newGame()};
+document.querySelectorAll('[data-act]').forEach(b=>{let act=()=>{let a=b.dataset.act;if(a==='left')move(-1);if(a==='right')move(1);if(a==='down')soft();if(a==='drop')hard();if(a==='rotate')turn(1)};b.addEventListener('click',act);b.addEventListener('touchstart',e=>{e.preventDefault();act()},{passive:false})});
+grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));piece=null;next=pick();updateUI();draw();showOverlay();
+})();
+</script>
+</body></html>
